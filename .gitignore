@@ -39,3 +39,24 @@ opencode.agents.json
 # Python virtual environments
 venv/
 public/proto/img/venv/
+
+# Agent / tooling artifacts
+/.claude/
+/.agents/
+/.opencode/
+/agent/
+/.better-harness/
+/skills-lock.json
+
+# Knowledge graph artifacts
+/graphify-out/
+
+# Playwright MCP page snapshots
+/.playwright-mcp/
+
+# Local verification screenshots / snapshots
+/deenha-*.png
+/*-snap.yml
+
+# Windows metadata
+desktop.ini
