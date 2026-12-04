@@ -7,6 +7,14 @@ export default {
     darkMode: 'class',
     theme: {
         extend: {
+        fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+        },
+        transitionTimingFunction: {
+            editorial: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        },
             colors: {
                 primary: '#1A1A1A',
                 secondary: '#545454',
@@ -21,6 +29,21 @@ export default {
                     accent: '#FDF8F5',
                 },
                 border: '#E5E5E5',
+                world: {
+                    ink: '#1D1B19',
+                    charcoal: '#292624',
+                    brown: '#3A2D27',
+                    paper: '#FAF9F5',
+                    ivory: '#F4F0E8',
+                    gold: '#B59A62',
+                    terracotta: '#A9654E',
+                    indigo: '#27364A',
+                    blue: '#718093',
+                    blush: '#D8B9AD',
+                    sage: '#8A927D',
+                    border: '#D9D1C4',
+                    muted: '#746D66',
+                },
             },
             fontFamily: {
                 display: ['Playfair Display', 'serif'],

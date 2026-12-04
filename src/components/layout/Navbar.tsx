@@ -27,7 +27,6 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
     const { products: liveProducts = [] } = useProducts();
     const location = useLocation();
 
-    // Check if we are on the Home page
     const isHome = location.pathname === '/';
 
     useEffect(() => {
@@ -38,9 +37,9 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    // /world index hidden — World Series entry is home hero (direct to collection rooms).
+    // /world index hidden: World Series entry is the home hero.
     const navLinks = [
-        { name: 'Scarves', href: '/scarves' },
+        { name: 'Scarves', href: '/shop?category=Scarves' },
         { name: t('nav.journal'), href: '/journal' },
         { name: 'Shop', href: '/shop' },
     ];
@@ -54,10 +53,8 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
             .trim();
     };
 
-    // Navbar should be solid if not on home page or if scrolled
     const isSolid = !isHome || scrolled;
 
-    // Helper for visibility based on scroll/home/theme
     const getTextColor = () => {
         if (theme === 'dark') return 'text-white hover:text-accent-gold';
         return isSolid ? 'text-black hover:text-accent-gold' : 'text-white hover:text-accent-gold';
@@ -84,7 +81,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                             <Link
                                 key={link.name}
                                 to={link.href}
-                                className={`text-[11px] font-bold uppercase tracking-[0.3em] transition-colors duration-300 ${getTextColor()}`}
+                                className={`text-[14px] font-medium transition-colors duration-300 ${getTextColor()}`}
                             >
                                 {link.name}
                             </Link>
@@ -126,7 +123,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                 <Link
                                     key={link.name}
                                     to={link.href}
-                                    className={`text-[11px] font-bold uppercase tracking-[0.3em] transition-colors duration-300 whitespace-nowrap ${getTextColor()}`}
+                                    className={`text-[14px] font-medium transition-colors duration-300 whitespace-nowrap ${getTextColor()}`}
                                 >
                                     {link.name}
                                 </Link>
@@ -141,7 +138,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                         {/* Theme Toggle */}
                         <button
                             onClick={toggleTheme}
-                            className={`p-2 transition-colors duration-300 ${theme === 'dark' ? 'text-white' : isSolid ? 'text-black' : 'text-white'}`}
+                            className={`p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors duration-300 ${theme === 'dark' ? 'text-white' : isSolid ? 'text-black' : 'text-white'}`}
                             aria-label="Toggle Theme"
                         >
                             {theme === 'light' ? (
@@ -158,7 +155,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                         {/* Search Icon */}
                         <button
                             onClick={() => setSearchOpen(!searchOpen)}
-                            className={`p-2 transition-colors duration-300 ${getIconColor()}`}
+                            className={`p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors duration-300 ${getIconColor()}`}
                             aria-label={t('nav.toggle_search', 'Toggle Search')}
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +166,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                         {/* Wishlist */}
                         <Link
                             to="/wishlist"
-                            className={`relative p-2 transition-colors duration-300 ${getIconColor()}`}
+                            className={`relative p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors duration-300 ${getIconColor()}`}
                             aria-label={t('nav.wishlist', 'Wishlist')}
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,7 +180,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                         {/* Cart */}
                         <button
                             onClick={() => setIsCartOpen(true)}
-                            className={`relative p-2 transition-colors duration-300 ${getIconColor()}`}
+                            className={`relative p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors duration-300 ${getIconColor()}`}
                             aria-label={t('nav.cart', 'Shopping Cart')}
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -212,7 +209,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                     <input
                                         type="text"
                                         placeholder={t('nav.search_placeholder')}
-                                        className="w-full text-4xl md:text-6xl font-display italic border-b border-black/10 dark:border-white/10 py-6 focus:outline-none focus:border-accent-gold transition-colors bg-transparent dark:text-white"
+                                        className="w-full text-4xl md:text-6xl font-display italic border-b border-black/10 dark:border-white/10 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus:border-accent-gold transition-colors bg-transparent dark:text-white"
                                         autoFocus
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -239,7 +236,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                         className="pb-20"
                                     >
                                         <div className="flex items-center justify-between mb-8 border-b border-black/5 dark:border-white/5 pb-4">
-                                            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-secondary dark:text-white/40">
+                                            <span className="text-[13px] font-bold uppercase tracking-[0.4em] text-secondary dark:text-white/40">
                                                 {t('nav.search_results')} ({liveProducts.filter((p: Product) => {
                                                     const q = normalizeText(searchQuery);
                                                     const name = normalizeText(p.name);
@@ -278,7 +275,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                                         (p.name_zh && normalizeText(p.name_zh).includes(q));
                                                 })
                                                 .map((product: Product) => {
-                                                    // ALWAYS use original name to match master's request
+                                                    // Match canonical product name, not locale variants
                                                     const displayName = product.name;
 
                                                     return (
@@ -305,10 +302,10 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                                                     </div>
                                                                 )}
                                                             </div>
-                                                            <h3 className="text-[10px] font-bold uppercase tracking-widest mb-1 text-primary dark:text-white group-hover:text-accent-gold transition-colors notranslate">
+                                                            <h3 className="text-[13px] font-bold uppercase tracking-widest mb-1 text-primary dark:text-white group-hover:text-accent-gold transition-colors notranslate">
                                                                 {displayName}
                                                             </h3>
-                                                            <p className="text-[10px] text-secondary dark:text-white/75 font-medium tracking-widest notranslate">
+                                                            <p className="text-[13px] text-secondary dark:text-white/75 font-medium tracking-widest notranslate">
                                                                 {formatPrice(product.price)}
                                                             </p>
                                                         </Link>
@@ -334,7 +331,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
                                 )}
 
                                 {searchQuery.length === 1 && searchQuery.length > 0 && (
-                                    <p className="text-[10px] uppercase tracking-[0.3em] text-secondary italic">{t('product.loading')}</p>
+                                    <p className="text-[13px] uppercase tracking-[0.3em] text-secondary italic">{t('product.loading')}</p>
                                 )}
                             </div>
                         </motion.div>

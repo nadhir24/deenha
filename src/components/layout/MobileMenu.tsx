@@ -14,7 +14,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
     const { theme, toggleTheme } = useTheme();
 
     const menuItems = [
-        { name: 'Scarves', href: '/scarves' },
+        { name: 'Scarves', href: '/shop?category=Scarves' },
         { name: t('nav.journal'), href: '/journal' },
         { name: 'Shop', href: '/shop' },
     ];

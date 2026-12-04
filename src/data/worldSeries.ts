@@ -26,6 +26,8 @@ const enc = (path: string) =>
 
 const warisan = enc('images/Warisan Nusantara-20260211T044846Z-1-001/Warisan Nusantara');
 const songketDir = `${warisan}/${enc('Songket Scarves Series')}`;
+// Catatan build (keputusan user): songket-scroll-hero.mp4 DITOLAK dan dibuang;
+// slot video kosong sampai aset Seedance per koleksi tiba (prd-world-heritage.md §6).
 const parangDir = `${warisan}/${enc('Parang Scarves Series')}`;
 const lombokDir = `${warisan}/${enc('Lombok Scarves Series (Sejauh Mata Memandang)')}`;
 const kawungDir = `${warisan}/${enc('Kawung Scarves Series')}`;
@@ -34,7 +36,7 @@ const hagiaDir = enc('images/HAGIA SOPHIA SERIES (285K)-20260211T044838Z-1-001/H
 const cairoDir = enc('images/CAIRO SERIES-20260211T044831Z-1-001/CAIRO SERIES');
 const arabicDir = enc('images/Arabic Series');
 
-export const SONGKET_VIDEO = `/${songketDir}/songket-scroll-hero.mp4`;
+// Slot video sengaja dikosongkan: aset lama ditolak user, menunggu Seedance.
 
 const visible = { category: true, world: true, collection: true, newArrival: false } as const;
 const hiddenAbstract = { category: false, world: false, collection: false, newArrival: false } as const;
@@ -47,7 +49,7 @@ export const worldSeriesItems: WorldSeriesItem[] = [
         description: 'Threads of ceremony, translated for today.',
         kind: 'heritage',
         image: `/${songketDir}/IMG_6376.jpg`,
-        video: SONGKET_VIDEO,
+        video: undefined,
         gallery: [
             `/${songketDir}/IMG_6376.jpg`,
             `/${songketDir}/IMG_6379.jpg`,

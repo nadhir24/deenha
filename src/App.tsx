@@ -1,5 +1,5 @@
 import { useState, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { WishlistProvider } from './context/WishlistContext';
 import { CartProvider } from './context/CartContext';
 
@@ -34,8 +34,8 @@ const ReturnsPage = lazy(() => import('./pages/ReturnsPage'));
 const SizeGuidePage = lazy(() => import('./pages/SizeGuidePage'));
 const WorldPage = lazy(() => import('./pages/WorldPage'));
 const WorldCollectionPage = lazy(() => import('./pages/WorldCollectionPage'));
+const WorldHeritagePage = lazy(() => import('./pages/WorldHeritagePage'));
 const WorldDetailPage = lazy(() => import('./pages/WorldDetailPage'));
-const ScarvesPage = lazy(() => import('./pages/ScarvesPage'));
 
 // Per-route wrapper: each lazy route gets its own ErrorBoundary + Suspense
 const LazyRoute = ({ children }: { children: React.ReactNode }) => (
@@ -131,9 +131,10 @@ function App() {
                                         } />
 
                                         <Route path="/world" element={<LazyRoute><WorldPage /></LazyRoute>} />
+                                        <Route path="/world/heritage" element={<LazyRoute><WorldHeritagePage /></LazyRoute>} />
                                         <Route path="/world/:group" element={<LazyRoute><WorldCollectionPage /></LazyRoute>} />
                                         <Route path="/world/:group/:slug" element={<LazyRoute><WorldDetailPage /></LazyRoute>} />
-                                        <Route path="/scarves" element={<LazyRoute><ScarvesPage /></LazyRoute>} />
+                                        <Route path="/scarves" element={<Navigate to="/shop?category=Scarves" replace />} />
                                         <Route path="/shop" element={<LazyRoute><ShopPage /></LazyRoute>} />
                                         <Route path="/ramadan" element={<LazyRoute><RamadanPage /></LazyRoute>} />
                                         <Route path="/contact" element={<LazyRoute><ContactPage /></LazyRoute>} />

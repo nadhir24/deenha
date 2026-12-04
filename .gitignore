@@ -60,3 +60,16 @@ public/proto/img/venv/
 
 # Windows metadata
 desktop.ini
+
+# Secrets & local tooling (JANGAN di-commit: repo ini publik)
+upload_r2.cjs
+opencode.json
+.agent/
+.codex/
+.omo/
+.impeccable/
+.taste-skill/
+.github/agents/
+.github/hooks/
+.github/skills/
+*.bak

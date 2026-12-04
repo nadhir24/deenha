@@ -1,0 +1,138 @@
+Berikut panduan teknis yang padat, realistis, dan langsung bisa dieksekusi untuk meredesain Deenha.
+
+---
+
+### 1. ARSITEKTUR & URUTAN IMPLEMENTASI
+Kerjakan dengan pendekatan **Progressive Enhancement** (tampilan editorial mewah dulu, baru lapisan 3D/WebGL):
+
+1. **Fondasi Design System & Smooth Scroll** *(Mudah — Wajib Duluan)*
+   * Pasang font serif display (mis. *Cormorant Garamond / Playfair / Instrument Serif*) + sans bersih (*Plus Jakarta Sans / Inter*), setup palet warm neutral di `tailwind.config.js`, pasang `lenis` untuk smooth scroll, dan hapus semua style card (`border`, `shadow`, `rounded`).
+2. **Navbar Baru + Full-Screen Search Overlay** *(Mudah — Bisa Paralel dgn Step 3)*
+   * Ekspos state search yang sudah ada ke modal full-screen dengan backdrop blur + micro-animation underline di navbar.
+3. **Redesign Layout Editorial (Homepage + Shop + PDP)** *(Sedang — Bisa Paralel dgn Step 2)*
+   * Ubah grid seragam jadi asymmetric editorial grid, rombak Hero, dan ubah PDP (foto dominan 70% + sticky Add to Cart + accordion).
+4. **Heritage 5-Chapter Scrollytelling (`/world/heritage` & Homepage)** *(Sedang)*
+   * Bangun scroll-driven color transition antar 5 bab kain + parallax teks & foto model.
+5. **Lapisan Interaktif 3D & WebGL (R3F + Shaders)** *(Sulit — Tahap Akhir)*
+   * Tambahkan 3D cloth plane interaktif di Heritage, 360° scarf viewer, dan WebGL ripple/distortion hover effect.
+6. **Optimasi Performa & Fallback** *(Sedang)*
+   * Code splitting chunk 3D, kompresi aset (WebP/AVIF, video MP4/WebM ringan), dan fallback statis untuk device low-end / non-WebGL.
+
+---
+
+### 2. HERO 3D: R3F MESH KAIN vs PARALLAX + VIDEO?
+* **Rekomendasi untuk waktu singkat & kesan mewah: Video Cinematic + Parallax Scroll + Kinetic Typography.**
+* **Alasannya:** Simulasi kain 3D (cloth physics/vertex shader) sangat sulit dibuat terlihat seperti *sutra/voal mewah*—kalau pencahayaan dan material shader-nya meleset sedikit, hasilnya malah terlihat seperti plastik/CGI murahan dan berat saat First Contentful Paint (FCP).
+* **Strategi terbaik:** Gunakan video pendek looping (5–8 detik, muted, < 3MB, dengan poster image) atau foto editorial ultra-tajam + parallax Framer Motion di Hero agar loading instan dan kesan *high-fashion*-nya 100% autentik. Simpan elemen **3D R3F kain interaktif** di section **Heritage** (di bawah fold) sehingga bisa di-lazy load tanpa merusak kecepatan awal.
+
+---
+
+### 3. ARSITEKTUR HERITAGE 5 CHAPTER
+* **Gunakan kombinasi:** `useInView` (Intersection Observer) untuk transisi warna latar + `useScroll`/`useTransform` (Framer Motion) untuk animasi parallax lokal. Jangan ganti warna latar pakai `useScroll` global per-pixel agar tidak memicu re-render berat.
+* **Aturan Emas WebGL:** **Jangan buat 5 `<Canvas>` terpisah** (browser membatasi WebGL context dan bikin lag). Pakai **1 `<Canvas>` sticky** di background, lalu ganti *texture* & warna kainnya secara halus (shader crossfade) berdasarkan chapter yang aktif.
+* **Struktur Komponen:**
+  ```text
+  <HeritageContainer>          // State: activeChapter (0..4) + CSS bg transition (duration-1000)
+    <StickyCanvas3D />         // 1 R3F Canvas fixed/sticky, menerima props activeChapter & scrollProgress
+    <HeritageChapter id={0} /> // Pakai useInView({ amount: 0.5 }) -> setActiveChapter(0)
+    <HeritageChapter id={1} /> // Tiap chapter punya lokal useScroll untuk parallax foto & teks naratif
+    ... (total 5 chapter)
+  </HeritageContainer>
+  ```
+* **Transisi Warna:** Cukup manipulasi class/inline style `backgroundColor` di `<HeritageContainer>` dengan CSS `transition: background-color 1000ms cubic-bezier(0.22, 1, 0.36, 1)`. Sangat mulus di 60fps.
+
+---
+
+### 4. 3D PRODUCT VIEWER (SCARF, DRESS, BERGO)
+* **Scarf (Custom R3F Plane — Realistis):** Karena scarf berbentuk bidang datar, membuat `PlaneGeometry` bersegmen tinggi dengan vertex wave (efek melambai) + OrbitControls + texture motif beresolusi tinggi + shader wipe saat ganti motif **sangat realistis** dikerjakan sendiri di R3F.
+* **Dress & Bergo (Jangan buat 3D manual):** Membuat 3D mannequin/baju butuh aset `.glb` dari desainer 3D (CLO3D/Marvelous Designer). Jika punya aset `.glb`, pakai **`@google/model-viewer`** (sudah built-in AR, pencahayaan studio, dan lazy load).
+* **Alternatif Non-3D yang Tetap Sangat Slick (Sangat Disarankan untuk 25 Produk):**
+  1. **360° Turntable Photo Sequence:** Foto produk di mannequin putar (24–36 frame WebP), lalu buat komponen *drag-to-rotate* sederhana. 100% tekstur kain asli, nol biaya modeling 3D.
+  2. **Macro Fabric Loupe + Video Drape:** Foto besar dengan fitur zoom lensa halus untuk melihat serat kain, plus 1 video pendek (3–4 detik) model berputar agar pembeli melihat jatuhnya kain dress/bergo.
+  3. **Liquid/Clip-path Reveal:** Saat ganti warna/motif, gunakan animasi Framer Motion `clip-path: inset(...)` agar terasa seperti tirai/sapuan kuas, bukan ganti gambar kaku.
+
+---
+
+### 5. SEARCH UX (FULL-SCREEN, REAL-TIME)
+* **Perlu Fuse.js?** Karena produk hanya **25 item**, filter native JavaScript (`.filter()`) sebenarnya sudah instan. Namun, **Fuse.js sangat layak dipakai** (ukuran sangat kecil ~4KB) agar mendukung *typo-tolerance* (misal user ketik `"sogket"` atau `"kawng"` tetap ketemu).
+* **Komponen yang dibutuhkan:**
+  1. `SearchOverlay`: Render via React Portal + Framer Motion `AnimatePresence`. Styling `fixed inset-0 z-50 bg-[#F7F5F0]/90 backdrop-blur-xl`. Wajib lock `body` scroll saat terbuka & support tombol `ESC`.
+  2. `SearchInput`: Input besar tanpa border (hanya `border-b`), auto-focus, tipografi serif besar.
+  3. `QuickDiscovery`: Tampil saat query kosong — tombol chip minimalis (*Songket, Parang, Borneo, Pray Set, Hampers*).
+  4. `SearchResultGrid`: Grid minimalis 3–4 kolom tanpa kotak/border, langsung tampilkan foto rasio 3:4 + nama + harga. Klik langsung ke halaman produk dan menutup overlay.
+
+---
+
+### 6. ANTI KOTAK-KOTAK: EDITORIAL ASYMMETRIC LAYOUT
+Prinsip utamanya: **hapus `border`, `shadow`, `rounded`**, variasikan **rasio gambar** (`3/4`, `4/5`, `16/10`), gunakan **whitespace lega** (`gap-y-24`), dan mainkan **offset vertikal** (`md:mt-32`).
+
+Contoh konkret grid 12-kolom Tailwind untuk ritme editorial (berulang per 3 produk):
+
+```jsx
+{/* Container Editorial */}
+<section className="max-w-[1600px] mx-auto px-6 md:px-12 py-24">
+  <div className="grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-24 items-start">
+    
+    {/* Produk 1: Heroic / Dominan Kiri (7 kolom) */}
+    <article className="md:col-span-7 group cursor-pointer">
+      <div className="overflow-hidden aspect-[4/5] bg-[#EAE6DF]">
+        <img src={p1.img} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+      </div>
+      <div className="mt-4 flex justify-between items-baseline">
+        <h3 className="font-serif text-2xl tracking-tight">{p1.name}</h3>
+        <span className="text-sm text-neutral-600">{p1.price}</span>
+      </div>
+    </article>
+
+    {/* Produk 2: Kecil & Turun ke Bawah di Kanan (4 kolom, skip 1 kolom kosong untuk whitespace) */}
+    <article className="md:col-span-4 md:col-start-9 md:mt-40 group cursor-pointer">
+      <div className="overflow-hidden aspect-[3/4] bg-[#EAE6DF]">
+        <img src={p2.img} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+      </div>
+      <div className="mt-3">
+        <p className="text-xs uppercase tracking-widest text-neutral-500">{p2.category}</p>
+        <h3 className="font-serif text-xl mt-1">{p2.name}</h3>
+        <span className="text-sm text-neutral-600">{p2.price}</span>
+      </div>
+    </article>
+
+    {/* Produk 3: Full-bleed / Cinematic Break di Tengah (10 kolom) */}
+    <article className="md:col-span-10 md:col-start-2 group cursor-pointer">
+      <div className="overflow-hidden aspect-[16/9] bg-[#EAE6DF]">
+        <img src={p3.img} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+      </div>
+      <div className="mt-4 flex justify-between items-baseline">
+        <h3 className="font-serif text-3xl">{p3.name}</h3>
+        <span className="text-sm uppercase tracking-widest underline underline-offset-4">Explore Piece</span>
+      </div>
+    </article>
+
+  </div>
+</section>
+```
+
+---
+
+### 7. PERFORMA 60FPS, LAZY LOADING & FALLBACK
+* **Code Splitting 3D (Wajib):** Bungkus semua komponen R3F dengan `React.lazy()` + `<Suspense>` agar bundle `three` (~150KB+ gzipped) tidak memblokir loading awal halaman.
+* **Batasi Pixel Ratio & Render Loop:**
+  * Di R3F: `<Canvas dpr={[1, 1.5]} gl={{ powerPreference: 'high-performance', antialias: true }}>` (jangan render 3x DPR di layar retina mobile).
+  * Gunakan `frameloop="demand"` atau pause loop animasi saat canvas di luar viewport (`IntersectionObserver`).
+* **Animasi GPU-Only:** Di Framer Motion & CSS, hanya animasikan `transform`, `opacity`, dan `clip-path`. Jangan pernah animasikan `width`, `height`, `margin`, atau `top/left`.
+* **Optimasi Aset Media:** Wajib format **WebP/AVIF** untuk foto, maksimal 1024px–1600px untuk tekstur WebGL, dan gunakan `loading="lazy" decoding="async"` untuk semua gambar di bawah fold.
+* **Fallback Otomatis:** Buat custom hook `useCanUseWebGL()` yang mengecek support `webgl2`, `window.matchMedia('(prefers-reduced-motion: reduce)')`, serta lebar layar/hardware (`navigator.hardwareConcurrency <= 4`). Jika false, otomatis render foto editorial + CSS parallax halus tanpa mount `<Canvas>`.
+
+---
+
+### 8. PRIORITAS DEADLINE 2 HARI (IMPACT MAKSIMAL, EFFORT MINIMAL)
+Jika hanya punya 2 hari, **tunda dulu R3F/3D ke Fase 2**. 80% persepsi "brand luxury editorial" datang dari tipografi, whitespace, skala foto, dan transisi warna.
+
+**HARI 1 — Rombak Total "Rasa" Website (Anti-Template)**
+1. **[2 jam] Design System Reset:** Ganti font ke Serif Display + Sans bersih, ubah background ke warm cream (`#F7F5F0`), hapus *semua* card border, shadow, dan rounded corner di seluruh repo.
+2. **[3 jam] Full-Screen Editorial Hero:** Ganti Hero slider lama dengan 1 foto/video full-bleed 100vh + judul serif raksasa dengan efek parallax scroll (`useScroll` Framer Motion).
+3. **[3 jam] Asymmetric Editorial Grid:** Terapkan pola grid 12-kolom (dari poin 6) untuk menggantikan `FeaturedProducts` dan halaman `Shop`.
+
+**HARI 2 — Fitur Signature & Polish**
+4. **[2 jam] Full-Screen Search Overlay:** Sambungkan state search yang sudah ada ke overlay blur elegan + Fuse.js.
+5. **[4 jam] Heritage 5-Chapter Showcase:** Buat 5 section full-screen dengan transisi warna latar otomatis (Songket emas -> Borneo navy) + foto kain macro besar + efek parallax teks. *(Siapkan slot div khusus di tiap chapter agar minggu depan tinggal colok komponen 3D R3F)*.
+6. **[2 jam] Micro-interactions & PDP Polish:** Pasang Lenis smooth scroll, hover underline di Navbar, dan buat halaman produk punya foto besar 70% + sticky bar "Order via WhatsApp / Add to Cart" di bawah.

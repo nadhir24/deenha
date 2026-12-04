@@ -2,6 +2,44 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import React from 'react';
 
+// Node 22+ meng-ekspos global `localStorage` experimental yang bernilai undefined
+// tanpa flag --localstorage-file, dan menimpa localStorage punya jsdom di vitest.
+// Shim Storage in-memory agar test tidak bergantung pada versi Node.
+const createMemoryStorage = (): Storage => {
+    const store = new Map<string, string>();
+    return {
+        get length() {
+            return store.size;
+        },
+        clear: () => {
+            store.clear();
+        },
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+            store.set(key, String(value));
+        },
+        removeItem: (key: string) => {
+            store.delete(key);
+        },
+        key: (index: number) => [...store.keys()][index] ?? null,
+    };
+};
+
+if (typeof globalThis.localStorage === 'undefined' || globalThis.localStorage === null) {
+    Object.defineProperty(globalThis, 'localStorage', {
+        value: createMemoryStorage(),
+        writable: true,
+        configurable: true,
+    });
+}
+if (typeof window !== 'undefined' && (typeof window.localStorage === 'undefined' || window.localStorage === null)) {
+    Object.defineProperty(window, 'localStorage', {
+        value: createMemoryStorage(),
+        writable: true,
+        configurable: true,
+    });
+}
+
 // Mock framer-motion globally to avoid jsdom animation issues
 vi.mock('framer-motion', () => ({
     motion: new Proxy({}, {

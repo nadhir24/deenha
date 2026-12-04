@@ -15,7 +15,6 @@ const AnnouncementBar = () => {
         t('announcement.new_collection')
     ];
 
-    // Prepend Live message if active
     const announcements = isLive
         ? [t('announcement.live_tiktok'), ...baseAnnouncements]
         : baseAnnouncements;
@@ -23,8 +22,8 @@ const AnnouncementBar = () => {
     if (settingsLoading && !settings.announcements) return <div className="h-[36px] bg-primary" />;
 
     return (
-        <div className={`text-white py-2 border-b border-white/10 relative z-[70] h-[36px] transition-colors duration-1000 ${isLive ? 'bg-[#FE2C55]' : 'bg-primary'}`}>
-            <div className="flex overflow-hidden whitespace-nowrap">
+        <div className={`text-white py-2 relative z-[70] h-[36px] transition-colors duration-1000 ${isLive ? 'bg-[#FE2C55]' : 'bg-primary'}`}>
+            <div className="flex overflow-hidden px-16 whitespace-nowrap">
                 <motion.div
                     className="flex"
                     animate={{ x: [0, -1000] }}
@@ -35,7 +34,7 @@ const AnnouncementBar = () => {
                     }}
                 >
                     {[...announcements, ...announcements].map((text, i) => (
-                        <span key={i} className={`mx-12 text-[9px] uppercase font-bold tracking-[0.3em] flex items-center gap-2 ${text.includes('LIVE') || text.includes('🔴') ? 'text-white' : ''}`}>
+                        <span key={i} className={`mx-12 text-[15px] font-medium flex items-center gap-2 ${text.includes('LIVE') || text.includes('🔴') ? 'text-white' : ''}`}>
                             {(text.includes('LIVE') || text.includes('🔴')) && <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />}
                             {text}
                         </span>

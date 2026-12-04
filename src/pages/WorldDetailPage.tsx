@@ -121,7 +121,7 @@ const CollectionStory = ({ item, gallery }: { item: WorldSeriesItem; gallery: st
                             </p>
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <Link
-                                    to="/scarves"
+                                    to="/shop?category=Scarves"
                                     className="bg-world-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-world-paper"
                                 >
                                     Shop Scarves

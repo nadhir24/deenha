@@ -36,21 +36,21 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="bg-white dark:bg-primary border-t border-black/5 dark:border-white/5 pt-24 pb-12 transition-colors duration-300">
+        <footer className="bg-white dark:bg-primary pt-24 pb-12 transition-colors duration-300">
             <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">
                     <div className="col-span-1">
                         <Link to="/" className="inline-block mb-8">
                             <img src="/assets/logo.png" alt="DEENHA" className="h-16 w-auto brightness-0 dark:invert transition-all duration-300" width={215} height={215} />
                         </Link>
-                        <p className="text-secondary dark:text-white/75 text-[11px] leading-relaxed tracking-wide max-w-[200px]">
+                        <p className="text-secondary dark:text-white/75 text-[15px] leading-relaxed tracking-wide max-w-[200px]">
                             {t('footer.description')}
                         </p>
                     </div>
 
                     {footerLinks.map((section) => (
                         <div key={section.title}>
-                            <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] mb-8 text-primary dark:text-white">
+                            <h4 className="text-base font-medium mb-8 text-primary dark:text-white">
                                 {section.title}
                             </h4>
                             <ul className="space-y-4">
@@ -58,7 +58,7 @@ const Footer = () => {
                                     <li key={link.name}>
                                         <Link
                                             to={link.href}
-                                            className="text-[11px] font-medium text-secondary dark:text-white/75 hover:text-primary dark:hover:text-white transition-colors uppercase tracking-widest"
+                                            className="text-[15px] font-medium text-secondary dark:text-white/75 hover:text-primary dark:hover:text-white transition-colors"
                                         >
                                             {link.name}
                                         </Link>
@@ -69,7 +69,7 @@ const Footer = () => {
                     ))}
                 </div>
 
-                <div className="pt-12 border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row items-center justify-between gap-12">
+                <div className="pt-12 flex flex-col md:flex-row items-center justify-between gap-12">
                     <div className="flex items-center gap-8">
                         <a
                             href="https://www.instagram.com/deenha.official/"
@@ -118,7 +118,7 @@ const Footer = () => {
                             <img src="/assets/qris.png" alt="QRIS" className="h-10 w-auto" width={960} height={155} loading="lazy" />
                             <img src="/assets/bca.png" alt="BCA" className="h-8 w-auto" width={1024} height={768} loading="lazy" />
                         </div>
-                        <p className="text-[10px] uppercase tracking-[0.2em] text-secondary">
+                        <p className="text-[15px] text-secondary dark:text-white/75">
                             {t('footer.rights')}
                         </p>
                     </div>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deenha — Redesign Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #F7F5F0;
+    color: #1a1a1a;
+    overflow-x: hidden;
+  }
+  /* ============ NAVBAR ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 3rem;
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(247,245,240,0.92); backdrop-filter: blur(20px); }
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.8rem; letter-spacing: 0.15em;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: #1a1a1a; font-size: 0.82rem;
+    text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: #1a1a1a;
+    transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-icons { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-icons span { font-size: 1.1rem; cursor: pointer; }
+  .search-btn {
+    background: none; border: none; cursor: pointer; font-size: 1.1rem;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    height: 100vh; width: 100%;
+    background: url('https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=1920&q=80') center/cover no-repeat;
+    display: flex; align-items: flex-end;
+    position: relative;
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 3rem 5rem;
+    max-width: 900px;
+  }
+  .hero-content h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    color: #fff; line-height: 0.95; font-weight: 400;
+  }
+  .hero-content h1 em { font-style: italic; color: #D4B896; }
+  .hero-content p {
+    color: rgba(255,255,255,0.8); margin-top: 1.5rem;
+    font-size: 1.1rem; font-weight: 300; max-width: 500px; line-height: 1.7;
+  }
+  .hero-cta {
+    display: inline-block; margin-top: 2rem;
+    padding: 1rem 2.5rem; border: 1px solid rgba(255,255,255,0.5);
+    color: #fff; text-decoration: none; font-size: 0.82rem;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    transition: all 0.3s;
+  }
+  .hero-cta:hover { background: #fff; color: #1a1a1a; }
+  .hero-scroll {
+    position: absolute; bottom: 2rem; right: 3rem; z-index: 2;
+    color: rgba(255,255,255,0.6); font-size: 0.75rem;
+    writing-mode: vertical-rl; text-transform: uppercase; letter-spacing: 0.2em;
+  }
+
+  /* ============ HERITAGE CHAPTERS ============ */
+  .heritage-intro {
+    text-align: center; padding: 8rem 2rem 4rem;
+  }
+  .heritage-intro .label {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3em;
+    color: #999; margin-bottom: 1.5rem;
+  }
+  .heritage-intro h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 400;
+    line-height: 1.1; max-width: 700px; margin: 0 auto;
+  }
+  .heritage-intro h2 em { font-style: italic; }
+
+  .chapter {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 4rem 3rem;
+    position: relative;
+    transition: background-color 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .chapter-inner {
+    max-width: 1400px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+  .chapter:nth-child(odd) .chapter-inner { direction: rtl; }
+  .chapter:nth-child(odd) .chapter-inner > * { direction: ltr; }
+  .chapter-image {
+    aspect-ratio: 3/4; overflow: hidden;
+    position: relative;
+  }
+  .chapter-image img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.8s ease-out;
+  }
+  .chapter:hover .chapter-image img { transform: scale(1.03); }
+  .chapter-text .chapter-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 6rem; opacity: 0.15; line-height: 1;
+    margin-bottom: -1rem;
+  }
+  .chapter-text h3 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 400;
+    margin-bottom: 1.5rem;
+  }
+  .chapter-text .tagline {
+    font-size: 1.15rem; line-height: 1.7; opacity: 0.75;
+    max-width: 450px; font-weight: 300; margin-bottom: 2rem;
+  }
+  .chapter-text .accent-line {
+    width: 60px; height: 3px; margin-bottom: 2rem;
+  }
+  .chapter-text .explore-link {
+    font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.15em;
+    text-decoration: none; color: inherit;
+    border-bottom: 1px solid currentColor; padding-bottom: 4px;
+    transition: opacity 0.3s;
+  }
+  .chapter-text .explore-link:hover { opacity: 0.6; }
+
+  /* Chapter colors */
+  .ch-songket { background: #F2EDE6; } .ch-songket .accent-line { background: #B59A62; }
+  .ch-parang  { background: #F0E8E3; } .ch-parang .accent-line  { background: #A9654E; }
+  .ch-lombok  { background: #ECEEE8; } .ch-lombok .accent-line  { background: #8A927D; }
+  .ch-kawung  { background: #E8EBEF; } .ch-kawung .accent-line  { background: #718093; }
+  .ch-borneo  { background: #E2E5EA; } .ch-borneo .accent-line  { background: #27364A; }
+
+  /* ============ EDITORIAL PRODUCTS ============ */
+  .editorial-section {
+    padding: 6rem 3rem;
+    max-width: 1600px; margin: 0 auto;
+  }
+  .editorial-section .section-label {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3em;
+    color: #999; margin-bottom: 1rem;
+  }
+  .editorial-section h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 400;
+    margin-bottom: 4rem;
+  }
+  .editorial-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    gap: 2rem; align-items: start;
+  }
+  .ed-item { cursor: pointer; }
+  .ed-item img {
+    width: 100%; object-fit: cover; display: block;
+    transition: transform 0.7s ease-out;
+  }
+  .ed-item:hover img { transform: scale(1.04); }
+  .ed-item .info {
+    margin-top: 1.2rem;
+  }
+  .ed-item .info .cat {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15em;
+    color: #999; margin-bottom: 0.4rem;
+  }
+  .ed-item .info h3 {
+    font-family: 'Instrument Serif', serif; font-size: 1.5rem; font-weight: 400;
+  }
+  .ed-item .info .price {
+    font-size: 0.88rem; color: #666; margin-top: 0.3rem;
+  }
+  .ed-1 { grid-column: 1 / 8; }
+  .ed-1 img { aspect-ratio: 4/5; }
+  .ed-2 { grid-column: 9 / 13; margin-top: 10rem; }
+  .ed-2 img { aspect-ratio: 3/4; }
+  .ed-3 { grid-column: 2 / 12; margin-top: 4rem; }
+  .ed-3 img { aspect-ratio: 16/9; }
+  .ed-4 { grid-column: 1 / 5; margin-top: 2rem; }
+  .ed-4 img { aspect-ratio: 3/4; }
+  .ed-5 { grid-column: 6 / 13; margin-top: 6rem; }
+  .ed-5 img { aspect-ratio: 16/10; }
+
+  /* ============ VIDEO SLOT ============ */
+  .video-slot {
+    padding: 6rem 3rem; text-align: center;
+    background: #1a1a1a;
+  }
+  .video-slot .label {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.4); margin-bottom: 2rem;
+  }
+  .video-placeholder {
+    max-width: 1100px; margin: 0 auto;
+    aspect-ratio: 16/9;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1rem;
+  }
+  .video-placeholder .play-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; color: rgba(255,255,255,0.5);
+  }
+  .video-placeholder p {
+    color: rgba(255,255,255,0.4); font-size: 0.9rem;
+    text-transform: uppercase; letter-spacing: 0.15em;
+  }
+
+  /* ============ SEARCH OVERLAY ============ */
+  .search-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(247,245,240,0.95);
+    backdrop-filter: blur(30px);
+    display: none; /* toggled by JS */
+    flex-direction: column;
+    padding: 2rem 3rem;
+  }
+  .search-overlay.active { display: flex; }
+  .search-close {
+    align-self: flex-end;
+    background: none; border: none; font-size: 2rem;
+    cursor: pointer; color: #999; line-height: 1;
+  }
+  .search-input-wrap {
+    margin-top: 4rem; max-width: 900px; width: 100%; margin-left: auto; margin-right: auto;
+  }
+  .search-input-wrap input {
+    width: 100%; border: none; border-bottom: 2px solid #1a1a1a;
+    background: transparent; padding: 1rem 0;
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    outline: none;
+  }
+  .search-input-wrap input::placeholder { color: #ccc; }
+  .search-chips {
+    margin-top: 2rem; display: flex; gap: 0.8rem; flex-wrap: wrap;
+  }
+  .search-chips span {
+    padding: 0.6rem 1.5rem;
+    border: 1px solid #ddd; border-radius: 999px;
+    font-size: 0.82rem; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .search-chips span:hover { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .search-results {
+    margin-top: 3rem; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2rem; overflow-y: auto;
+  }
+  .search-results .sr-item img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+  }
+  .search-results .sr-item h4 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.1rem; margin-top: 0.8rem; font-weight: 400;
+  }
+  .search-results .sr-item p {
+    font-size: 0.82rem; color: #999; margin-top: 0.2rem;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 5rem 3rem 3rem;
+    background: #1a1a1a; color: rgba(255,255,255,0.7);
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; max-width: 1400px; margin: 0 auto;
+  }
+  .footer-grid h4 {
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.2em; color: rgba(255,255,255,0.4);
+    margin-bottom: 1.5rem;
+  }
+  .footer-grid ul { list-style: none; }
+  .footer-grid ul li { margin-bottom: 0.8rem; }
+  .footer-grid ul li a {
+    color: rgba(255,255,255,0.7); text-decoration: none;
+    font-size: 0.88rem; transition: color 0.3s;
+  }
+  .footer-grid ul li a:hover { color: #fff; }
+  .footer-brand .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.5rem; color: #fff; letter-spacing: 0.15em;
+  }
+  .footer-brand p {
+    margin-top: 1rem; font-size: 0.88rem; line-height: 1.7;
+    max-width: 300px; opacity: 0.6;
+  }
+  .footer-bottom {
+    margin-top: 4rem; padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    text-align: center; font-size: 0.75rem; opacity: 0.4;
+    max-width: 1400px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ============ ANIMATIONS ============ */
+  .fade-up {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .chapter-inner { grid-template-columns: 1fr; }
+    .chapter:nth-child(odd) .chapter-inner { direction: ltr; }
+    .editorial-grid { grid-template-columns: 1fr; }
+    .ed-1, .ed-2, .ed-3, .ed-4, .ed-5 {
+      grid-column: 1 / -1; margin-top: 2rem;
+    }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <div class="nav-logo">DEENHA</div>
+  <ul class="nav-links">
+    <li><a href="#heritage">Heritage</a></li>
+    <li><a href="#shop">Scarves</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#journal">Journal</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button class="search-btn" onclick="toggleSearch()">⚲</button>
+    <span>♡</span>
+    <span>🛍</span>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Heritage<br><em>Textile</em> Worlds</h1>
+    <p>Wastra Nusantara — songket, parang, lombok, kawung, borneo — dibaca ulang untuk dipakai setiap hari.</p>
+    <a href="#heritage" class="hero-cta">Explore Collection</a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ===== HERITAGE INTRO ===== -->
+<div class="heritage-intro fade-up">
+  <div class="label">The Collection</div>
+  <h2>Five textiles.<br>Five <em>chapters</em>.<br>One living heritage.</h2>
+</div>
+
+<!-- ===== HERITAGE CHAPTERS ===== -->
+<div class="chapter ch-songket fade-up" id="heritage">
+  <div class="chapter-inner">
+    <div class="chapter-image">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=800&q=80" alt="Songket">
+    </div>
+    <div class="chapter-text">
+      <div class="chapter-num">01</div>
+      <h3>Songket</h3>
+      <div class="accent-line"></div>
+      <p class="tagline">Threads of ceremony, translated for today. A rhythmic shimmer of gold and pastel — heritage woven into everyday drape.</p>
+      <a href="#" class="explore-link">Explore Songket</a>
+    </div>
+  </div>
+</div>
+
+<div class="chapter ch-parang fade-up">
+  <div class="chapter-inner">
+    <div class="chapter-image">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=800&q=80" alt="Parang">
+    </div>
+    <div class="chapter-text">
+      <div class="chapter-num">02</div>
+      <h3>Parang</h3>
+      <div class="accent-line"></div>
+      <p class="tagline">A graphic rhythm reimagined for contemporary drape. Diagonal lines and floral passages in warm terracotta.</p>
+      <a href="#" class="explore-link">Explore Parang</a>
+    </div>
+  </div>
+</div>
+
+<div class="chapter ch-lombok fade-up">
+  <div class="chapter-inner">
+    <div class="chapter-image">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=800&q=80" alt="Lombok">
+    </div>
+    <div class="chapter-text">
+      <div class="chapter-num">03</div>
+      <h3>Lombok</h3>
+      <div class="accent-line"></div>
+      <p class="tagline">Earth, rhythm, and a softer language of pattern. Hand-drawn geometry in sage and warm terracotta.</p>
+      <a href="#" class="explore-link">Explore Lombok</a>
+    </div>
+  </div>
+</div>
+
+<div class="chapter ch-kawung fade-up">
+  <div class="chapter-inner">
+    <div class="chapter-image">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=800&q=80" alt="Kawung">
+    </div>
+    <div class="chapter-text">
+      <div class="chapter-num">04</div>
+      <h3>Kawung</h3>
+      <div class="accent-line"></div>
+      <p class="tagline">A measured geometry with a calm, enduring pulse. Four-petal rosettes in muted slate blue.</p>
+      <a href="#" class="explore-link">Explore Kawung</a>
+    </div>
+  </div>
+</div>
+
+<div class="chapter ch-borneo fade-up">
+  <div class="chapter-inner">
+    <div class="chapter-image">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=800&q=80" alt="Borneo">
+    </div>
+    <div class="chapter-text">
+      <div class="chapter-num">05</div>
+      <h3>Borneo</h3>
+      <div class="accent-line"></div>
+      <p class="tagline">Organic lines, vivid memory, and a living surface. Dayak-inspired spirals in deep navy and soft pink.</p>
+      <a href="#" class="explore-link">Explore Borneo</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIDEO SLOT ===== -->
+<div class="video-slot">
+  <div class="label">The Film</div>
+  <div class="video-placeholder">
+    <div class="play-icon">▶</div>
+    <p>Heritage Film — Coming Soon</p>
+  </div>
+</div>
+
+<!-- ===== EDITORIAL PRODUCTS ===== -->
+<section class="editorial-section fade-up" id="shop">
+  <div class="section-label">Shop</div>
+  <h2>Featured Pieces</h2>
+  <div class="editorial-grid">
+    <div class="ed-item ed-1">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=800&q=80" alt="Product 1">
+      <div class="info">
+        <div class="cat">Songket Heritage</div>
+        <h3>Songket Scarves</h3>
+        <div class="price">Rp 289.000</div>
+      </div>
+    </div>
+    <div class="ed-item ed-2">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=600&q=80" alt="Product 2">
+      <div class="info">
+        <div class="cat">Parang Heritage</div>
+        <h3>Parang Scarves</h3>
+        <div class="price">Rp 289.000</div>
+      </div>
+    </div>
+    <div class="ed-item ed-3">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=1000&q=80" alt="Product 3">
+      <div class="info">
+        <div class="cat">Eliza Collection</div>
+        <h3>Eliza Premium Voal Scarf</h3>
+        <div class="price">Rp 189.000</div>
+      </div>
+    </div>
+    <div class="ed-item ed-4">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=600&q=80" alt="Product 4">
+      <div class="info">
+        <div class="cat">Lombok Heritage</div>
+        <h3>Lombok Scarves</h3>
+        <div class="price">Rp 289.000</div>
+      </div>
+    </div>
+    <div class="ed-item ed-5">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=1000&q=80" alt="Product 5">
+      <div class="info">
+        <div class="cat">Kawung Heritage</div>
+        <h3>Kawung Scarves</h3>
+        <div class="price">Rp 289.000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">DEENHA</div>
+      <p>Menghasilkan kesopanan yang indah bagi wanita modern yang menghargai keanggunan dan tradisi.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Scarves</a></li>
+        <li><a href="#">Dresses</a></li>
+        <li><a href="#">Bergo</a></li>
+        <li><a href="#">Pray Set</a></li>
+        <li><a href="#">Hampers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Heritage</h4>
+      <ul>
+        <li><a href="#">Songket</a></li>
+        <li><a href="#">Parang</a></li>
+        <li><a href="#">Lombok</a></li>
+        <li><a href="#">Kawung</a></li>
+        <li><a href="#">Borneo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 DEENHA HIJAB. All rights reserved.
+  </div>
+</footer>
+
+<!-- ===== SEARCH OVERLAY ===== -->
+<div class="search-overlay" id="searchOverlay">
+  <button class="search-close" onclick="toggleSearch()">×</button>
+  <div class="search-input-wrap">
+    <input type="text" placeholder="Search collection..." autofocus>
+  </div>
+  <div class="search-chips">
+    <span>Songket</span>
+    <span>Parang</span>
+    <span>Lombok</span>
+    <span>Kawung</span>
+    <span>Borneo</span>
+    <span>Scarf</span>
+    <span>Dress</span>
+  </div>
+  <div class="search-results">
+    <div class="sr-item">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=400&q=80" alt="">
+      <h4>Songket Scarves</h4>
+      <p>Rp 289.000</p>
+    </div>
+    <div class="sr-item">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea8?w=400&q=80" alt="">
+      <h4>Parang Scarves</h4>
+      <p>Rp 289.000</p>
+    </div>
+    <div class="sr-item">
+      <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=400&q=80" alt="">
+      <h4>Eliza Premium Voal</h4>
+      <p>Rp 189.000</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Fade-up on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Search toggle
+  function toggleSearch() {
+    const overlay = document.getElementById('searchOverlay');
+    overlay.classList.toggle('active');
+    if (overlay.classList.contains('active')) {
+      document.body.style.overflow = 'hidden';
+      overlay.querySelector('input').focus();
+    } else {
+      document.body.style.overflow = '';
+    }
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('searchOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+</body>
+</html>

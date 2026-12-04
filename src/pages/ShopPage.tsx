@@ -1,153 +1,128 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
-import ShopSection from '../components/home/ShopSection';
+import { useProducts } from '../hooks/useProducts';
 
-/** Customer-facing shop rooms. Product DB still uses legacy categories under the hood. */
-const rooms = [
-    {
-        name: 'Scarves',
-        href: '/scarves',
-        status: 'open' as const,
-        blurb: 'Wastra & printed stories for everyday modest dressing.',
-        image: '/images/Warisan%20Nusantara-20260211T044846Z-1-001/Warisan%20Nusantara/Songket%20Scarves%20Series/IMG_6376.jpg',
-    },
-    {
-        name: 'Dailywear',
-        href: '/shop?category=Dresses',
-        status: 'open' as const,
-        blurb: 'Dress and daily pieces — light structure, easy movement.',
-        image: '/images/dress-YD0l6pXPkZSqM41l.png',
-    },
-    {
-        name: 'Instan Hijab',
-        href: '/shop?category=Bergo',
-        status: 'open' as const,
-        blurb: 'Ready-to-wear hijab silhouettes for fast mornings.',
-        image: '/images/bergo-A1aPwKX8JgfWab9g.png',
-    },
-    {
-        name: 'Pashmina',
-        href: '/scarves',
-        status: 'open' as const,
-        blurb: 'Long drape and soft volume — shop inside Scarves for now.',
-        image: '/images/image-1-m5KMww5a1eHrGa7j.jpg',
-    },
-    {
-        name: 'Prayset',
-        href: '/shop?category=Pray%20Set',
-        status: 'open' as const,
-        blurb: 'Prayer sets designed with the same quiet elegance.',
-        image: '/images/prayset-mnlWv3KxDvf1NbQn.png',
-    },
-    {
-        name: 'Prive Deenha',
-        href: '#prive',
-        status: 'soon' as const,
-        blurb: 'Limited drops and private releases — coming soon.',
-        image: '/images/hampers-1-dWxvylrBJ6IBxzqB.jpg',
-    },
+const formatIDR = (n: number) => `Rp ${n.toLocaleString('id-ID')}`;
+
+const categoryFilters = [
+    { label: 'Semua', value: '' },
+    { label: 'Scarf', value: 'Scarves' },
+    { label: 'Gaun', value: 'Dresses' },
+    { label: 'Kerudung Instan', value: 'Bergo' },
+    { label: 'Mukena', value: 'Pray Set' },
+    { label: 'Bingkisan', value: 'Hampers' },
 ];
 
 const ShopPage = () => {
-    const [searchParams] = useSearchParams();
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { products, loading } = useProducts();
+    const activeCategory = searchParams.get('category') || '';
+
+    useEffect(() => { window.scrollTo(0, 0); }, []);
+
+    const filtered = activeCategory
+        ? products.filter(p => p.category === activeCategory)
+        : products;
 
     const breadcrumbJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.deenha.com' },
-            { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://www.deenha.com/shop' },
+            { '@type': 'ListItem', position: 1, name: 'Beranda', item: 'https://www.deenha.com' },
+            { '@type': 'ListItem', position: 2, name: 'Galeri', item: 'https://www.deenha.com/shop' },
         ],
     };
 
-    const hasCategory = Boolean(searchParams.get('category') || searchParams.get('badge') || searchParams.get('ids'));
-
     return (
-        <main className="bg-world-paper pb-24 pt-32 text-world-ink transition-colors duration-300 dark:bg-primary dark:text-white">
+        <main className="min-h-screen bg-[#F9F8F5] dark:bg-[#11100F] pb-24 pt-28 text-[#161513] dark:text-[#F4F2ED]">
             <SEOHead
-                title="Shop - DEENHA"
-                description="Dailywear, Instan Hijab, Scarves, Pashmina, Prayset, and Prive Deenha. Heritage you can wear."
+                title="Galeri Karya - DEENHA"
+                description="Galeri karya modest fashion DEENHA. Scarf, gaun, kerudung instan, mukena, dan bingkisan. Temukan karya Anda, beli di marketplace resmi."
                 canonicalPath="/shop"
                 jsonLd={breadcrumbJsonLd}
             />
 
-            <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-                <p className="text-[0.6875rem] uppercase tracking-[0.16em] text-world-gold">The wardrobe</p>
-                <h1 className="mt-5 max-w-3xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.86] tracking-[-0.05em]">
-                    Shop DEENHA
-                </h1>
-                <p className="mt-6 max-w-xl text-base leading-7 text-world-muted dark:text-white/65">
-                    Enam pintu. Scarves paling lengkap; Prive masih limited — coming soon.
-                </p>
+            <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-12">
 
-                <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {rooms.map((room) => {
-                        const inner = (
-                            <>
-                                <div className="absolute inset-0 bg-world-ink">
-                                    {room.image && (
-                                        <img
-                                            src={room.image}
-                                            alt=""
-                                            className={`h-full w-full object-cover transition duration-700 ${
-                                                room.status === 'soon'
-                                                    ? 'opacity-30 grayscale'
-                                                    : 'opacity-55 group-hover:scale-105 group-hover:opacity-70'
-                                            }`}
-                                        />
-                                    )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-world-ink via-world-ink/40 to-transparent" />
-                                </div>
-                                <div className="relative flex h-full min-h-[16rem] flex-col justify-end p-6 text-world-paper md:min-h-[18rem]">
-                                    <span className="text-[0.62rem] uppercase tracking-[0.18em] text-world-gold">
-                                        {room.status === 'soon' ? 'Coming soon' : 'Open'}
-                                    </span>
-                                    <h2 className="mt-2 font-display text-3xl md:text-4xl">{room.name}</h2>
-                                    <p className="mt-2 max-w-xs text-sm leading-6 text-world-paper/70">{room.blurb}</p>
-                                </div>
-                            </>
-                        );
-
-                        if (room.status === 'soon') {
-                            return (
-                                <div
-                                    key={room.name}
-                                    id="prive"
-                                    className="relative overflow-hidden border border-world-ink/10 dark:border-white/10"
-                                >
-                                    {inner}
-                                </div>
-                            );
-                        }
-
-                        return (
-                            <Link
-                                key={room.name}
-                                to={room.href}
-                                className="group relative overflow-hidden border border-world-ink/10 dark:border-white/10"
-                            >
-                                {inner}
-                            </Link>
-                        );
-                    })}
+                {/* Header */}
+                <div className="mb-12 lg:mb-16">
+                    <h1 className="font-serif font-normal text-[32px] md:text-[42px] lg:text-[52px] leading-[1.1] tracking-[-0.02em]">
+                        Galeri Karya
+                    </h1>
+                    <p className="mt-4 max-w-[480px] text-[15px] leading-[1.65] text-[#625E57] dark:text-[#A19B91]">
+                        Setiap karya dirancang dengan ketelitian. Temukan yang berbicara kepada Anda, lalu kunjungi marketplace resmi kami untuk berbelanja.
+                    </p>
                 </div>
 
-                {hasCategory && (
-                    <p className="mt-10 text-sm text-world-muted dark:text-white/60">
-                        Menampilkan filter dari URL di bawah.
-                    </p>
+                {/* Filter (subtle text links) */}
+                <div className="mb-10 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#E4E0D8] dark:border-[#282623] pb-4">
+                    {categoryFilters.map((filter) => (
+                        <button
+                            key={filter.value}
+                            onClick={() => setSearchParams(filter.value ? { category: filter.value } : {})}
+                            className={`text-[14px] tracking-[0.01em] transition-colors ${
+                                activeCategory === filter.value
+                                    ? 'text-[#161513] dark:text-[#F4F2ED] font-medium underline underline-offset-[6px] decoration-1'
+                                    : 'text-[#8E8980] dark:text-[#6E6961] hover:text-[#161513] dark:hover:text-[#F4F2ED]'
+                            }`}
+                        >
+                            {filter.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Product Gallery Grid */}
+                {loading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10 lg:gap-x-6 lg:gap-y-14">
+                        {[...Array(6)].map((_, i) => (
+                            <div key={i} className="aspect-[3/4] bg-[#E8E5DE] dark:bg-[#22201D] animate-pulse" />
+                        ))}
+                    </div>
+                ) : filtered.length === 0 ? (
+                    /* Empty State — elegant */
+                    <div className="py-24 text-center">
+                        <p className="font-serif text-[22px] md:text-[28px] text-[#161513] dark:text-[#F4F2ED]">
+                            Belum ada karya di kategori ini.
+                        </p>
+                        <button
+                            onClick={() => setSearchParams({})}
+                            className="mt-6 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#161513] dark:text-[#F4F2ED] pb-1 border-b border-[#161513] dark:border-[#F4F2ED] hover:opacity-65 transition-opacity"
+                        >
+                            <span>Lihat Semua Karya</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10 lg:gap-x-6 lg:gap-y-14">
+                        {filtered.map((product) => (
+                            <article key={product.id}>
+                                <Link to={`/product/${product.id}`} className="group block">
+                                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#E8E5DE] dark:bg-[#22201D]">
+                                        <img
+                                            src={product.image}
+                                            alt={product.name}
+                                            loading="lazy"
+                                            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                                        />
+                                    </div>
+                                    <div className="mt-3.5 space-y-1">
+                                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#8E8980] dark:text-[#6E6961]">
+                                            {product.category === 'Scarves' ? 'Scarf' : product.category === 'Dresses' ? 'Gaun' : product.category === 'Bergo' ? 'Kerudung Instan' : product.category === 'Pray Set' ? 'Mukena' : 'Bingkisan'}
+                                        </p>
+                                        <h2 className="text-[15px] lg:text-[16px] leading-[1.35] text-[#161513] dark:text-[#F4F2ED] group-hover:opacity-65 transition-opacity">
+                                            {product.name}
+                                        </h2>
+                                        <p className="text-[14px] lg:text-[15px] text-[#625E57] dark:text-[#A19B91]">
+                                            {formatIDR(product.price)}
+                                        </p>
+                                    </div>
+                                </Link>
+                            </article>
+                        ))}
+                    </div>
                 )}
             </div>
-
-            {hasCategory && (
-                <div className="mx-auto mt-6 max-w-[1440px] px-5 md:px-12">
-                    <ShopSection hideHeader />
-                </div>
-            )}
         </main>
     );
 };

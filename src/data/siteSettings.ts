@@ -27,10 +27,10 @@ export const siteSettings: Record<string, any> = {
         }
     },
     announcements: [
-        "🌙 Pre-Raya Special: Luxury Hampers & Signature Scarves Highlights",
-        "🌍 International Shipping Available",
-        "✨ Complimentary Shipping on Orders over Rp 500.000",
-        "🎁 Use DEENHA10 for 10% off your first purchase"
+        "Pre-Raya Special: Luxury Hampers & Signature Scarves Highlights",
+        "International Shipping Available",
+        "Complimentary Shipping on Orders over Rp 500.000",
+        "Use DEENHA10 for 10% off your first purchase"
     ],
     hero_slides: [
         {

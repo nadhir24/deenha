@@ -1,451 +1,278 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-    heritageItems,
-    newSeriesItems,
-    worldItemHref,
-    type WorldSeriesItem,
-} from '../../data/worldSeries';
+import { motion, useScroll, useTransform, useReducedMotion, MotionConfig } from 'framer-motion';
 
-type WorldSlide = {
-    id: 'heritage' | 'cities' | 'new';
-    eyebrow: string;
-    title: string;
-    desc: string;
-    meta: string[];
-    figure: string;
-    bg: string;
-    label: string;
-    href?: string;
-    cta: string;
-    unlockOnCta?: boolean;
-};
+// ─── Data ────────────────────────────────────────────────────────────────────
 
-const worlds: WorldSlide[] = [
-    {
-        id: 'heritage',
-        eyebrow: 'World 01 — Wastra Nusantara',
-        title: 'Heritage Textile',
-        desc: 'Batik, songket, tenun. Wastra yang ditelusuri asalnya, lalu diterjemahkan jadi pakaian sehari-hari.',
-        meta: ['5 Series', 'Live'],
-        figure: '/proto/img/figure-heritage-alpha.png',
-        bg: '/proto/img/bg-heritage.jpg',
-        label: 'Heritage',
-        href: '/world/heritage',
-        cta: 'Jelajahi dunia ini →',
-    },
-    {
-        id: 'cities',
-        eyebrow: 'World 02 — Kota Islam Dunia',
-        title: 'Cities of Islam',
-        desc: 'Cordoba, Istanbul, Samarkand, Demak, Aceh. Arsitektur dan sejarahnya jadi motif.',
-        meta: ['3 Series', 'Live'],
-        figure: '/proto/img/figure-cities-alpha.png',
-        bg: '/proto/img/bg-cities.jpg',
-        label: 'Cities',
-        href: '/world/new-series',
-        cta: 'Jelajahi dunia ini →',
-    },
-    {
-        id: 'new',
-        eyebrow: 'World 03 — Studio',
-        title: 'New Arrival',
-        desc: 'Abstract & studio studies — coming into focus. Scroll untuk melihat pintu yang sudah buka.',
-        meta: ['Soon', 'Abstract'],
-        figure: '/proto/img/figure-new-alpha.png',
-        bg: '/proto/img/bg-new.jpg',
-        label: 'New Arrival',
-        cta: 'Scroll ke showcase →',
-        unlockOnCta: true,
-    },
+const categories = [
+    { label: 'Scarf', count: 16, image: '/images/image-1-m5KMww5a1eHrGa7j.jpg', filterKey: 'Scarves' },
+    { label: 'Gaun', count: 3, image: '/images/cat-gaun.jpg', filterKey: 'Dresses' },
+    { label: 'Kerudung Instan', count: 3, image: '/images/cat-kerudung.jpg', filterKey: 'Bergo' },
+    { label: 'Mukena', count: 2, image: '/images/cat-mukena.jpg', filterKey: 'Pray Set' },
+    { label: 'Bingkisan', count: 1, image: '/images/product-silk.jpg', filterKey: 'Hampers' },
 ];
 
-const essentialAssets = worlds.flatMap((w) => [w.figure, w.bg]).filter(Boolean) as string[];
-
-const showcaseItems: Array<WorldSeriesItem & { worldLabel: string }> = [
-    ...heritageItems.map((it) => ({ ...it, worldLabel: 'Heritage Textile' })),
-    ...newSeriesItems.map((it) => ({ ...it, worldLabel: 'Cities of Islam' })),
+const worldSeries = [
+    { slug: 'hagia-sophia', title: 'Hagia Sophia', subtitle: 'Kubah Istanbul dalam kain.', image: '/images/series-hagia.jpg' },
+    { slug: 'cairo', title: 'Cairo Series', subtitle: 'Arsitektur Mesir kuno jadi motif.', image: '/images/series-cairo.jpg' },
+    { slug: 'kintsugi', title: 'Kintsugi Japan', subtitle: 'Estetika emas retak Jepang.', image: '/images/series-kintsugi.jpg' },
+    { slug: 'alyssum', title: 'Alyssum Flowers', subtitle: 'Bunga kecil yang tak lekang.', image: '/images/series-alyssum.jpg' },
+    { slug: 'arabic', title: 'Arabic Series', subtitle: 'Kaligrafi dan geometri Islam.', image: '/images/series-arabic.jpg' },
+    { slug: 'keffiyeh', title: 'Keffiyeh Series', subtitle: 'Motif klasik Timur Tengah.', image: '/images/series-keffiyeh.jpg' },
 ];
 
-const WorldLoader = ({ onReady }: { onReady: () => void }) => {
+const featuredProducts = [
+    { id: 'songket-scarves', name: 'Songket Scarves', price: 249000, categoryLabel: 'Warisan', image: '/images/product-songket.jpg', badge: 'WARISAN' },
+    { id: 'eliza-premium-voal-scarf', name: 'Eliza Premium Voal Scarf', price: 189000, categoryLabel: 'Scarf', image: '/images/image-1-m5KMww5a1eHrGa7j.jpg' },
+    { id: 'luna-silk-scarf-collection', name: 'Luna Silk Scarf Collection', price: 259000, categoryLabel: 'Scarf', image: '/images/product-silk.jpg', badge: 'BARU' },
+    { id: 'zahra-elegant-dress', name: 'Zahra Elegant Dress', price: 459000, categoryLabel: 'Gaun', image: '/images/dress-YD0l6pXPkZSqM41l.png' },
+    { id: 'fatima-premium-pray-set', name: 'Fatima Premium Pray Set', price: 389000, categoryLabel: 'Mukena', image: '/images/prayset-mnlWv3KxDvf1NbQn.png' },
+];
+
+const formatIDR = (n: number) => `Rp ${n.toLocaleString('id-ID')}`;
+
+// ─── Section 01: Hero ────────────────────────────────────────────────────────
+
+const Hero = () => {
+    const ref = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
-    const [progress, setProgress] = useState(0);
-
-    useEffect(() => {
-        let loaded = 0;
-        let cancelled = false;
-        const total = Math.max(essentialAssets.length, 1);
-        const done = () => {
-            loaded += 1;
-            const next = Math.min(100, Math.round((loaded / total) * 100));
-            if (!cancelled) setProgress(next);
-            if (loaded >= total && !cancelled) {
-                window.setTimeout(onReady, reduceMotion ? 0 : 380);
-            }
-        };
-
-        essentialAssets.forEach((src) => {
-            const image = new Image();
-            image.onload = image.onerror = done;
-            image.src = src;
-        });
-
-        const safety = window.setTimeout(() => {
-            if (!cancelled) {
-                setProgress(100);
-                onReady();
-            }
-        }, 5000);
-
-        return () => {
-            cancelled = true;
-            window.clearTimeout(safety);
-        };
-    }, [onReady, reduceMotion]);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+    const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
 
     return (
-        <motion.div
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.7 }}
-            className="fixed inset-0 z-[100] flex min-h-[100dvh] flex-col justify-between bg-[#0b0b0c] px-6 py-8 text-[#f4f1ec] md:px-12 md:py-10"
-            role="status"
-            aria-live="polite"
-            aria-label={`Preparing DEENHA World Series, ${progress}%`}
-        >
-            <p className="text-xs font-semibold uppercase tracking-[0.16em]">DEENHA</p>
-            <div>
-                <p className="mb-3 text-sm text-[#f4f1ec]/60">Preparing the worlds</p>
-                <div className="flex items-end justify-between gap-8">
-                    <span className="font-display text-[clamp(4rem,13vw,10rem)] leading-none">{progress}</span>
-                    <span className="pb-2 text-sm text-[#f4f1ec]/60">%</span>
-                </div>
-                <div className="mt-5 h-px w-full bg-white/20">
-                    <div className="h-full bg-[#c9a227] transition-[width] duration-300" style={{ width: `${progress}%` }} />
-                </div>
-            </div>
-        </motion.div>
-    );
-};
-
-const CharacterSelect = ({
-    unlocked,
-    onUnlock,
-}: {
-    unlocked: boolean;
-    onUnlock: () => void;
-}) => {
-    const reduceMotion = useReducedMotion();
-    const [current, setCurrent] = useState(0);
-    const touchStartX = useRef<number | null>(null);
-    const lastWheel = useRef(0);
-
-    const order = useMemo(() => [current, (current + 1) % 3, (current + 2) % 3], [current]);
-    const positions = ['active', 'right', 'left'] as const;
-
-    const go = (next: number) => {
-        setCurrent((next + 3) % 3);
-    };
-
-    // Single unlock truth: landing on slide 3 opens parent showcase + page scroll.
-    useEffect(() => {
-        if (current === 2 && !unlocked) onUnlock();
-    }, [current, unlocked, onUnlock]);
-
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'ArrowRight') go(current + 1);
-            if (e.key === 'ArrowLeft') go(current - 1);
-        };
-        const onWheel = (e: WheelEvent) => {
-            if (!unlocked) {
-                e.preventDefault();
-                if (Date.now() - lastWheel.current < 520) return;
-                lastWheel.current = Date.now();
-                go(current + (e.deltaY > 0 ? 1 : -1));
-            }
-        };
-
-        const onTouchStart = (e: TouchEvent) => {
-            touchStartX.current = e.touches[0].clientX;
-        };
-        const onTouchEnd = (e: TouchEvent) => {
-            if (touchStartX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchStartX.current;
-            if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
-            touchStartX.current = null;
-        };
-
-        window.addEventListener('keydown', onKey);
-        window.addEventListener('wheel', onWheel, { passive: false });
-        window.addEventListener('touchstart', onTouchStart, { passive: true });
-        window.addEventListener('touchend', onTouchEnd, { passive: true });
-
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            window.removeEventListener('wheel', onWheel as EventListener);
-            window.removeEventListener('touchstart', onTouchStart as EventListener);
-            window.removeEventListener('touchend', onTouchEnd as EventListener);
-        };
-    }, [current, unlocked]);
-
-    const charClass = (pos: (typeof positions)[number]) => {
-        switch (pos) {
-            case 'active':
-                return 'character-active';
-            case 'left':
-                return 'character-left';
-            case 'right':
-                return 'character-right';
-            default:
-                return 'character-back';
-        }
-    };
-
-    const active = worlds[current];
-
-    return (
-        <div className="relative h-[100dvh] w-full overflow-hidden bg-[#0b0b0c] text-[#f4f1ec]">
-            {worlds.map((w, i) => (
-                <motion.div
-                    key={w.id}
-                    className="absolute inset-0 bg-cover bg-center md:bg-center"
-                    style={{
-                        backgroundImage: `url(${w.bg})`,
-                        backgroundPosition: 'center top',
-                    }}
-                    initial={false}
-                    animate={{ opacity: current === i ? 1 : 0 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.9 }}
-                />
-            ))}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0c]/45 via-[#0b0b0c]/15 to-[#0b0b0c]/92 md:from-[#0b0b0c]/30 md:via-transparent md:to-[#0b0b0c]/90" />
-
-            <div className="pointer-events-none absolute left-0 right-0 top-0 z-30 flex justify-between px-5 py-5 md:px-10 md:py-7">
-                <span className="font-display text-sm tracking-[0.22em]">DEENHA</span>
-                <span className="text-[0.65rem] uppercase tracking-[0.22em] text-[#f4f1ec]/60">World Series</span>
-            </div>
-
-            <div
-                className="absolute inset-x-0 bottom-[34%] top-[12%] flex items-end justify-center md:bottom-[12%] md:top-[8%]"
-                style={{ perspective: '1400px' }}
+        <section ref={ref} className="relative w-full h-[calc(100svh-32px)] min-h-[600px] max-h-[1080px] overflow-hidden bg-[#11100F]">
+            <motion.video
+                autoPlay={!reduceMotion} loop muted playsInline
+                poster="/media/hero/hero-poster.jpg"
+                style={reduceMotion ? {} : { y }}
+                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
             >
-                {order.map((idx, pos) => {
-                    const w = worlds[idx];
-                    return (
-                        <motion.div
-                            key={w.id}
-                            className={`character ${charClass(positions[pos])}`}
-                            onClick={() => go(idx)}
-                            initial={false}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: reduceMotion ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        >
-                            <img
-                                src={w.figure}
-                                alt={w.title}
-                                draggable={false}
-                                className="h-full w-full object-contain object-bottom drop-shadow-[0_40px_60px_rgba(0,0,0,0.45)]"
-                            />
-                            <span className="character-label">{w.label}</span>
-                        </motion.div>
-                    );
-                })}
-            </div>
+                <source src="/media/hero/hero-catwalk.mp4" type="video/mp4" />
+            </motion.video>
 
-            {/* Mobile-first copy: bottom sheet so it never covers the face/torso */}
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[4.75rem] pt-16 md:px-0 md:pb-0 md:pt-0">
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/85 to-transparent md:hidden" />
-                {worlds.map((w, i) => (
-                    <motion.div
-                        key={w.id}
-                        className="relative mx-auto max-w-[420px] md:absolute md:bottom-[18%] md:left-[clamp(26px,6vw,80px)] md:mx-0 md:max-w-[420px]"
-                        initial={false}
-                        animate={{
-                            opacity: current === i ? 1 : 0,
-                            y: current === i ? 0 : 16,
-                            pointerEvents: current === i ? 'auto' : 'none',
-                        }}
-                        transition={{ duration: 0.45, delay: current === i ? 0.08 : 0 }}
-                        style={{ display: current === i ? 'block' : 'none' }}
-                    >
-                        <span className="text-[0.62rem] uppercase tracking-[0.22em] text-[#f4f1ec]/65 md:text-[0.65rem] md:tracking-[0.24em]">
-                            {w.eyebrow}
+            {/* Scrims */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#11100F]/45 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#11100F]/70 via-[#11100F]/25 to-transparent" />
+
+            {/* Content */}
+            <div className="relative z-10 max-w-[1440px] mx-auto h-full px-4 md:px-8 lg:px-12 pt-20 pb-8 md:pb-12 flex flex-col justify-between text-[#FAF9F6]">
+                <div className="h-6 md:h-10" aria-hidden="true" />
+
+                <div className="my-auto text-center select-none">
+                    <h1 className="font-serif font-light text-[44px] md:text-[72px] lg:text-[104px] leading-[0.95] tracking-[0.28em] pl-[0.28em] text-[#FAF9F6]">
+                        DEENHA
+                    </h1>
+                </div>
+
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div className="flex flex-col items-start gap-3">
+                        <span className="font-sans font-medium uppercase text-[15px] text-[#FAF9F6]/80">
+                            Koleksi 2026
                         </span>
-                        <h2 className="mt-2 font-display text-[clamp(1.85rem,7vw,4.5rem)] leading-[0.95] md:mt-3">
-                            {w.title}
-                        </h2>
-                        <p className="mt-3 max-w-[36ch] text-[0.8125rem] leading-relaxed text-[#f4f1ec]/78 md:mt-4 md:text-sm md:text-[#f4f1ec]/80">
-                            {w.desc}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-3 md:mt-5 md:gap-4">
-                            {w.meta.map((m) => (
-                                <span key={m} className="text-[0.62rem] uppercase tracking-[0.18em] text-[#c9a227] md:text-[0.65rem] md:tracking-[0.2em]">
-                                    {m}
-                                </span>
-                            ))}
-                        </div>
-                        {w.href ? (
-                            <Link
-                                to={w.href}
-                                className="mt-5 inline-flex text-[0.65rem] uppercase tracking-[0.24em] text-[#f4f1ec] transition-colors hover:text-[#c9a227] md:mt-6"
-                            >
-                                {w.cta}
-                            </Link>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onUnlock();
-                                    window.requestAnimationFrame(() => {
-                                        document.getElementById('showcase')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-                                    });
-                                }}
-                                className="mt-5 text-[0.65rem] uppercase tracking-[0.24em] text-[#f4f1ec] transition-colors hover:text-[#c9a227] md:mt-6"
-                            >
-                                {w.cta}
-                            </button>
-                        )}
-                    </motion.div>
-                ))}
-            </div>
-
-            {worlds.map((w, i) => (
-                <motion.div
-                    key={`idx-${w.id}`}
-                    className="absolute right-6 top-1/2 z-20 hidden -translate-y-1/2 text-right md:right-[clamp(26px,6vw,80px)] md:block"
-                    initial={false}
-                    animate={{ opacity: current === i ? 1 : 0 }}
-                    transition={{ duration: 0.5 }}
-                >
-                    <span className="font-display text-[clamp(5rem,12vw,11rem)] leading-none text-[#f4f1ec]/10">0{i + 1}</span>
-                    <span className="block text-[0.65rem] uppercase tracking-[0.24em] text-[#f4f1ec]/40">World</span>
-                </motion.div>
-            ))}
-
-            <button
-                type="button"
-                onClick={() => go(current - 1)}
-                className="fixed left-3 top-[42%] z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f4f1ec]/15 bg-[#0b0b0c]/40 text-[#f4f1ec] backdrop-blur-md transition hover:border-[#c9a227] hover:text-[#c9a227] md:left-4 md:top-1/2 md:flex md:h-12 md:w-12"
-                aria-label="Previous world"
-            >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                    <path d="M15 5l-7 7 7 7" />
-                </svg>
-            </button>
-            <button
-                type="button"
-                onClick={() => go(current + 1)}
-                className="fixed right-3 top-[42%] z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f4f1ec]/15 bg-[#0b0b0c]/40 text-[#f4f1ec] backdrop-blur-md transition hover:border-[#c9a227] hover:text-[#c9a227] md:right-4 md:top-1/2 md:flex md:h-12 md:w-12"
-                aria-label="Next world"
-            >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                    <path d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
-
-            <div className="fixed bottom-5 left-0 right-0 z-30 flex flex-col items-center gap-2 md:bottom-8 md:gap-3">
-                <div className="flex justify-center gap-3">
-                    {worlds.map((_, i) => (
-                        <button
-                            key={i}
-                            type="button"
-                            onClick={() => go(i)}
-                            className={`h-px w-7 transition-colors ${current === i ? 'bg-[#c9a227]' : 'bg-[#f4f1ec]/20'}`}
-                            aria-label={`Go to world ${i + 1}`}
-                        />
-                    ))}
+                        <Link to="/shop" className="group inline-flex items-center gap-3 font-sans font-medium uppercase text-[15px] text-[#FAF9F6] pb-1.5 border-b border-[#FAF9F6]/60 hover:border-[#FAF9F6] transition-colors duration-300">
+                            <span>Jelajahi Koleksi</span>
+                            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                        </Link>
+                    </div>
+                    <p className="hidden md:block max-w-[300px] lg:max-w-[340px] text-right font-sans text-[15px] lg:text-[15px] leading-[1.6] text-[#FAF9F6]/85">
+                        Busana bersahaja dan helaian wastra Nusantara, dirancang untuk keanggunan sehari-hari.
+                    </p>
                 </div>
-                <div className="text-center text-[0.58rem] uppercase tracking-[0.2em] text-[#f4f1ec]/45 md:text-[0.6rem] md:tracking-[0.24em]">
-                    {unlocked ? 'Scroll untuk menjelajah' : `Slide ${current + 1}/3 — dunia ke-3 membuka scroll`}
-                </div>
-            </div>
-
-            {/* keep active for a11y readers */}
-            <span className="sr-only">{active.title}</span>
-        </div>
-    );
-};
-
-const Showcase = () => {
-    return (
-        <section id="showcase" className="relative z-10 bg-[#0b0b0c] px-6 py-24 text-[#f4f1ec] md:px-[clamp(24px,6vw,80px)] md:py-32">
-            <div className="mb-12">
-                <span className="text-[0.65rem] uppercase tracking-[0.24em] text-[#f4f1ec]/60">Explore the Worlds</span>
-                <h2 className="mt-3 font-display text-[clamp(2rem,5vw,3.5rem)] leading-tight">Pintu yang sudah terbuka.</h2>
-                <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-[#f4f1ec]/70">
-                    Heritage dan Cities of Islam siap dijelajah. Abstract / New Arrival menyusul — untuk sekarang, pilih series di bawah.
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {showcaseItems.map((item) => (
-                    <Link
-                        key={item.slug}
-                        to={worldItemHref(item)}
-                        className="group relative aspect-[3/4] overflow-hidden border border-[#f4f1ec]/10 bg-[#141414]"
-                    >
-                        {item.image ? (
-                            <img
-                                src={item.image}
-                                alt={item.title}
-                                loading="lazy"
-                                className="h-full w-full object-cover brightness-[0.72] transition duration-1000 group-hover:scale-105 group-hover:brightness-90"
-                            />
-                        ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2a2624] to-[#0b0b0c]">
-                                <span className="font-display text-3xl text-[#f4f1ec]/40">{item.title}</span>
-                            </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/40 to-transparent" />
-                        <div className="absolute bottom-5 left-5 right-5">
-                            <span className="text-[0.6rem] uppercase tracking-[0.2em] text-[#f4f1ec]/70">{item.worldLabel}</span>
-                            <h3 className="mt-1 font-display text-2xl">{item.title}</h3>
-                            <p className="mt-1 text-xs leading-relaxed text-[#f4f1ec]/80">{item.description}</p>
-                        </div>
-                    </Link>
-                ))}
             </div>
         </section>
     );
 };
 
-const WorldSeriesHome = () => {
-    const [ready, setReady] = useState(false);
-    const [unlocked, setUnlocked] = useState(false);
-    const reduceMotion = useReducedMotion();
-    const onReady = useMemo(() => () => setReady(true), []);
-    const onUnlock = useMemo(() => () => setUnlocked(true), []);
+// ─── Section 02: Kategori Busana ─────────────────────────────────────────────
 
-    // Lock document scroll until slide 3.
-    useEffect(() => {
-        if (!ready) return;
-        const prev = document.body.style.overflow;
-        if (!unlocked) document.body.style.overflow = 'hidden';
-        else document.body.style.overflow = prev || '';
-        return () => {
-            document.body.style.overflow = prev;
-        };
-    }, [ready, unlocked]);
+const KategoriSection = () => (
+    <section className="py-20 md:py-24 lg:py-32">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12">
+            <div className="flex items-end justify-between mb-10 lg:mb-14">
+                <h2 className="font-serif font-normal text-[28px] md:text-[34px] lg:text-[40px] leading-[1.15] tracking-[-0.015em] text-[#161513] dark:text-[#F4F2ED]">
+                    Ragam Busana
+                </h2>
+                <Link to="/shop" className="font-sans font-medium uppercase text-[15px] text-[#161513] dark:text-[#F4F2ED] pb-1 border-b border-[#161513]/40 dark:border-[#F4F2ED]/40 hover:border-[#161513] transition-colors">
+                    Lihat Semua (25)
+                </Link>
+            </div>
+
+            <div className="flex md:grid md:grid-cols-5 gap-3 md:gap-4 lg:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {categories.map((cat) => (
+                    <Link key={cat.filterKey} to={`/shop?category=${encodeURIComponent(cat.filterKey)}`} className="group shrink-0 w-[68vw] sm:w-[44vw] md:w-auto snap-start block">
+                        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#E8E5DE] dark:bg-[#22201D]">
+                            <img src={cat.image} alt={cat.label} loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                        </div>
+                        <div className="mt-3.5 flex items-baseline justify-between gap-2">
+                            <h3 className="font-sans text-[15px] lg:text-[15px] leading-[1.3] text-[#161513] dark:text-[#F4F2ED] group-hover:opacity-65 transition-opacity">
+                                {cat.label}
+                            </h3>
+                            <span className="text-[11px] text-[#8E8980] dark:text-[#6E6961]">
+                                {cat.count}
+                            </span>
+                        </div>
+                    </Link>
+                ))}
+            </div>
+        </div>
+    </section>
+);
+
+// ─── Section 03: Warisan Nusantara ──────────────────────────────────────────
+
+const WarisanSection = () => (
+    <section className="py-24 md:py-32 lg:py-44 bg-[#F1EFEA] dark:bg-[#191816]">
+        <div className="max-w-[800px] mx-auto px-4 md:px-8 text-center">
+            <h2 className="font-serif font-normal text-[28px] md:text-[38px] lg:text-[48px] leading-[1.12] tracking-[-0.02em] text-[#161513] dark:text-[#F4F2ED]">
+                Lima Wastra, Satu Cerita
+            </h2>
+            <p className="mt-6 max-w-[520px] mx-auto text-[15px] lg:text-[17px] leading-[1.65] text-[#625E57] dark:text-[#A19B91]">
+                Songket, Parang, Lombok, Kawung, Borneo. Setiap kain membawa asal-usulnya sendiri. Masuk dan temukan ceritanya.
+            </p>
+            <div className="mt-10">
+                <Link to="/world/heritage" className="inline-flex items-center gap-3 text-[13px] font-medium text-[#161513] dark:text-[#F4F2ED] pb-1.5 border-b border-[#161513] dark:border-[#F4F2ED] hover:opacity-65 transition-opacity">
+                    <span>Masuk ke Dunia Warisan</span>
+                    <span>&rarr;</span>
+                </Link>
+            </div>
+        </div>
+    </section>
+);
+
+// ─── Section 04: Pilihan Kurator ────────────────────────────────────────────
+
+const PilihanKurator = () => {
+    const lead = featuredProducts[0];
+    const supporting = featuredProducts.slice(1);
 
     return (
-        <div className="min-h-[100dvh] bg-[#0b0b0c]">
-            <AnimatePresence>{!ready && <WorldLoader onReady={onReady} />}</AnimatePresence>
-            {ready && (
-                <>
-                    <CharacterSelect unlocked={unlocked} onUnlock={onUnlock} />
-                    {unlocked && (
-                        <motion.div
-                            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-                        >
-                            <Showcase />
-                        </motion.div>
-                    )}
-                </>
-            )}
+        <section className="py-20 md:py-24 lg:py-36">
+            <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12">
+                <div className="flex items-end justify-between mb-10 lg:mb-16">
+                    <div>
+                                                <h2 className="font-serif font-normal text-[28px] md:text-[34px] lg:text-[40px] leading-[1.15] tracking-[-0.015em] text-[#161513] dark:text-[#F4F2ED]">
+                            Karya Utama Musim Ini
+                        </h2>
+                    </div>
+                    <Link to="/shop" className="font-sans font-medium uppercase text-[15px] text-[#161513] dark:text-[#F4F2ED] pb-1 border-b border-[#161513]/40 hover:border-[#161513] transition-colors">
+                        Katalog Lengkap
+                    </Link>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-6 items-start">
+                    {/* Lead */}
+                    <article className="lg:col-span-5 lg:sticky lg:top-28">
+                        <Link to={`/product/${lead.id}`} className="group block">
+                            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#E8E5DE]">
+                                <img src={lead.image} alt={lead.name} loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
+                                {lead.badge && <span className="absolute top-3 left-3 bg-[#F9F8F5]/90 px-2.5 py-1 font-sans font-medium uppercase text-[10px] leading-none tracking-[0.14em] text-[#161513]">{lead.badge}</span>}
+                            </div>
+                            <div className="mt-4 flex items-baseline justify-between gap-4">
+                                <div>
+                                    <p className="text-[15px] text-[#625E57] dark:text-[#A19B91] mb-1">{lead.categoryLabel}</p>
+                                    <h3 className="font-sans text-[15px] lg:text-[16px] leading-[1.4] text-[#161513] dark:text-[#F4F2ED] group-hover:opacity-65 transition-opacity">{lead.name}</h3>
+                                </div>
+                                <span className="font-sans text-[15px] text-[#625E57] dark:text-[#A19B91] shrink-0">{formatIDR(lead.price)}</span>
+                            </div>
+                        </Link>
+                    </article>
+
+                    {/* Supporting 2x2 */}
+                    <div className="lg:col-span-7 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10 lg:gap-x-6 lg:gap-y-12">
+                        {supporting.map((product) => (
+                            <article key={product.id}>
+                                <Link to={`/product/${product.id}`} className="group block">
+                                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#E8E5DE]">
+                                        <img src={product.image} alt={product.name} loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                                        {product.badge && <span className="absolute top-2.5 left-2.5 bg-[#F9F8F5]/90 px-2 py-1 font-sans font-medium uppercase text-[10px] leading-none tracking-[0.14em] text-[#161513]">{product.badge}</span>}
+                                    </div>
+                                    <div className="mt-3 space-y-1">
+                                        <h3 className="font-sans text-[15px] md:text-[15px] lg:text-[16px] leading-[1.35] text-[#161513] dark:text-[#F4F2ED] line-clamp-1 group-hover:opacity-65 transition-opacity">{product.name}</h3>
+                                        <p className="font-sans text-[12px] md:text-[15px] lg:text-[15px] text-[#625E57] dark:text-[#A19B91]">{formatIDR(product.price)}</p>
+                                    </div>
+                                </Link>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// ─── Section 05: Seri Dunia (Gallery Wall) ─────────────────────────────────
+
+const SeriDunia = () => (
+    <section className="py-20 md:py-24 lg:py-32">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12">
+            <div className="mb-10 lg:mb-14">
+                <h2 className="font-serif font-normal text-[28px] md:text-[34px] lg:text-[40px] leading-[1.15] tracking-[-0.015em] text-[#161513] dark:text-[#F4F2ED]">
+                    Seri Dunia
+                </h2>
+                <p className="mt-3 max-w-[480px] text-[15px] leading-[1.65] text-[#625E57] dark:text-[#A19B91]">
+                    Terinspirasi dari penjuru peradaban.
+                </p>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-5 lg:gap-y-10">
+                {worldSeries.map((series) => (
+                    <Link key={series.slug} to={`/shop?series=${encodeURIComponent(series.slug)}`} className="group block">
+                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#E8E5DE] dark:bg-[#22201D]">
+                            <img
+                                src={series.image}
+                                alt={series.title}
+                                loading="lazy"
+                                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                            />
+                        </div>
+                        <div className="mt-3">
+                            <h3 className="text-[15px] lg:text-[16px] leading-[1.35] text-[#161513] dark:text-[#F4F2ED] group-hover:opacity-65 transition-opacity">
+                                {series.title}
+                            </h3>
+                            <p className="mt-0.5 text-[13px] lg:text-[14px] text-[#625E57] dark:text-[#A19B91]">
+                                {series.subtitle}
+                            </p>
+                        </div>
+                    </Link>
+                ))}
+            </div>
         </div>
+    </section>
+);
+
+// ─── Section 06: Manifesto ─────────────────────────────────────────────────
+
+const Manifesto = () => (
+    <section className="py-24 md:py-32 lg:py-44 bg-[#F1EFEA] dark:bg-[#191816]">
+        <div className="max-w-[760px] mx-auto px-4 md:px-8 text-center">
+                        <blockquote className="font-serif font-light text-[22px] md:text-[30px] lg:text-[36px] leading-[1.35] tracking-[-0.01em] text-[#161513] dark:text-[#F4F2ED]">
+                Kami percaya kesahajaan tidak pernah kehilangan daya. Setiap helai DEENHA lahir dari pertemuan wastra Nusantara, material pilihan, dan potongan yang tenang, dirancang untuk menemani langkah perempuan Indonesia lintas generasi.
+            </blockquote>
+            <div className="mt-10 lg:mt-12">
+                <Link to="/about" className="inline-flex items-center gap-3 font-sans font-medium uppercase text-[15px] text-[#161513] dark:text-[#F4F2ED] pb-1.5 border-b border-[#161513] hover:opacity-65 transition-opacity">
+                    <span>Baca Kisah Kami</span><span>&rarr;</span>
+                </Link>
+            </div>
+        </div>
+    </section>
+);
+
+// ─── Main Component ─────────────────────────────────────────────────────────
+
+const WorldSeriesHome = () => {
+    useEffect(() => { window.scrollTo(0, 0); }, []);
+
+    return (
+        <MotionConfig reducedMotion="user">
+            <div className="min-h-screen bg-[#F9F8F5] dark:bg-[#11100F]">
+                <Hero />
+                <KategoriSection />
+                <WarisanSection />
+                <PilihanKurator />
+                <SeriDunia />
+                <Manifesto />
+            </div>
+        </MotionConfig>
     );
 };
 

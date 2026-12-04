@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 const languages = [
-  { code: 'id', name: 'ID', flag: '🇮🇩', labelKey: 'language.id', subLabel: 'Bahasa' },
+  { code: 'id', name: 'ID', flag: '🇮🇩', labelKey: 'language.id', subLabel: 'Indonesia' },
   { code: 'en', name: 'EN', flag: '🇺🇸', labelKey: 'language.en', subLabel: 'English' },
   { code: 'fr', name: 'FR', flag: '🇫🇷', labelKey: 'language.fr', subLabel: 'Français' },
   { code: 'zh-CN', name: 'ZH', flag: '🇨🇳', labelKey: 'language.zh', subLabel: '中文' },
