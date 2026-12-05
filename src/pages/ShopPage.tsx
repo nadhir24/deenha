@@ -18,12 +18,21 @@ const ShopPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const { products, loading } = useProducts();
     const activeCategory = searchParams.get('category') || '';
+    const activeSeries = searchParams.get('series') || '';
 
     useEffect(() => { window.scrollTo(0, 0); }, []);
 
-    const filtered = activeCategory
-        ? products.filter(p => p.category === activeCategory)
-        : products;
+    const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+    let filtered = products;
+    if (activeCategory) filtered = filtered.filter(p => p.category === activeCategory);
+    if (activeSeries) {
+        // Link dari section Seri Dunia: /shop?series=hagia-sophia dst.
+        filtered = filtered.filter(p => {
+            const s = slugify(p.name);
+            return s === activeSeries || s.startsWith(`${activeSeries}-`);
+        });
+    }
 
     const breadcrumbJsonLd = {
         '@context': 'https://schema.org',

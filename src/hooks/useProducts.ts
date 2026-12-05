@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Product } from '../data/products';
+import { Product, products as localProducts } from '../data/products';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -15,8 +15,10 @@ export const useProducts = () => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setProducts(data);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to load products');
+        } catch {
+            // Fallback: data produk lokal (source of truth). /api/products tidak ada di hosting static.
+            setProducts(localProducts);
+            setError(null);
         } finally {
             setLoading(false);
         }
