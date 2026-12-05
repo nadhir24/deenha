@@ -152,7 +152,35 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
                                 >
                                     Tokopedia
                                 </a>
+                                <a
+                                    href="https://blibli.onelink.me/GNtk/yzdm7zn2"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[10px] font-bold tracking-[0.3em] text-secondary hover:text-primary dark:text-white/75 dark:hover:text-white transition-colors uppercase"
+                                >
+                                    Blibli
+                                </a>
+                                <a
+                                    href="https://www.tiktok.com/@deenha.id"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[10px] font-bold tracking-[0.3em] text-secondary hover:text-primary dark:text-white/75 dark:hover:text-white transition-colors uppercase"
+                                >
+                                    TikTok Shop
+                                </a>
                             </div>
+                            <p className="text-[10px] tracking-[0.15em] text-secondary dark:text-white/60">
+                                World wide shipping · Chat customer service kami,{' '}
+                                <a
+                                    href="https://wa.me/6281919234222"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline underline-offset-2 hover:text-primary dark:hover:text-white transition-colors"
+                                >
+                                    klik tombol WA
+                                </a>
+                                .
+                            </p>
                             <p className="text-[9px] uppercase tracking-[0.2em] text-secondary dark:text-white/40 opacity-50">
                                 {t('footer.rights')}
                             </p>

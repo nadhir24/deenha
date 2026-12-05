@@ -70,6 +70,7 @@ const Footer = () => {
                 </div>
 
                 <div className="pt-12 flex flex-col md:flex-row items-center justify-between gap-12">
+                    <div className="flex flex-col items-start gap-5">
                     <div className="flex items-center gap-8">
                         <a
                             href="https://www.instagram.com/deenha.official/"
@@ -111,6 +112,37 @@ const Footer = () => {
                         >
                             <img src="/assets/tokopedia.png" alt="Tokopedia" className="h-6 w-auto grayscale group-hover:grayscale-0 transition-all duration-500" width={800} height={800} loading="lazy" />
                         </a>
+                        <a
+                            href="https://blibli.onelink.me/GNtk/yzdm7zn2"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group transition-transform hover:scale-110"
+                            title="Blibli"
+                        >
+                            <span className="text-[11px] font-bold tracking-[0.3em] uppercase text-primary dark:text-white group-hover:text-accent-gold transition-colors">Blibli</span>
+                        </a>
+                        <a
+                            href="https://www.tiktok.com/@deenha.id"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group transition-transform hover:scale-110"
+                            title="TikTok Shop"
+                        >
+                            <span className="text-[11px] font-bold tracking-[0.3em] uppercase text-primary dark:text-white group-hover:text-accent-gold transition-colors">TikTok Shop</span>
+                        </a>
+                    </div>
+                    <p className="text-[12px] text-secondary dark:text-white/75">
+                        World wide shipping · Chat customer service kami,{' '}
+                        <a
+                            href="https://wa.me/6281919234222"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-2 hover:text-primary dark:hover:text-white transition-colors"
+                        >
+                            klik tombol WA
+                        </a>
+                        .
+                    </p>
                     </div>
 
                     <div className="flex flex-col items-center md:items-end gap-6">
